@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Text-Only YouTube
 // @namespace    youtube-text-only
-// @version      0.2.1
+// @version      0.3.0
 // @description  YouTube as a plain text list: no thumbnails, no profile pictures, no Shorts.
 // @downloadURL  https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
 // @updateURL    https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
@@ -34,7 +34,6 @@ const SETTINGS = [
   { key: 'list', attr: 'ytt-list', on: true, label: 'One per row' },
   { key: 'player', attr: 'ytt-small-player', on: true, label: 'Small player' },
   { key: 'shorts', attr: 'ytt-shorts', on: true, label: 'No Shorts' },
-  { key: 'promos', attr: 'ytt-promos', on: true, label: 'No ads or games' },
   { key: 'home', attr: 'ytt-home', on: false, label: 'No home feed' },
   { key: 'related', attr: 'ytt-related', on: false, label: 'No suggestions' },
   { key: 'comments', attr: 'ytt-comments', on: false, label: 'No comments' },
@@ -326,23 +325,6 @@ html[ytt-shorts] ytd-mini-guide-entry-renderer[aria-label="Shorts"],
 html[ytt-shorts] ytd-mini-guide-entry-renderer[aria-label="YouTube Shorts"],
 html[ytt-shorts] yt-tab-shape[tab-title="Shorts"],
 html[ytt-shorts] [ytt-shorts-entry] {
-  display: none !important;
-}
-
-/* ---------- No ads or games ---------- */
-
-html[ytt-promos] ytd-rich-section-renderer:has(ytd-mini-game-card-view-model),
-html[ytt-promos] ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
-html[ytt-promos] ytd-ad-slot-renderer,
-html[ytt-promos] ytd-in-feed-ad-layout-renderer,
-html[ytt-promos] ytd-search-pyv-renderer,
-html[ytt-promos] ytd-banner-promo-renderer,
-html[ytt-promos] ytd-statement-banner-renderer,
-html[ytt-promos] ytd-brand-video-singleton-renderer,
-html[ytt-promos] ytd-merch-shelf-renderer,
-html[ytt-promos] #masthead-ad,
-html[ytt-promos] #player-ads,
-html[ytt-promos] .ytp-suggested-action {
   display: none !important;
 }
 
@@ -915,7 +897,6 @@ const SWITCH_ICONS = {
   list: 'Rows3',
   player: 'PictureInPicture2',
   shorts: 'Smartphone',
-  promos: 'Megaphone',
   home: 'House',
   related: 'PanelRight',
   comments: 'MessageSquare',

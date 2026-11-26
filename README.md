@@ -34,7 +34,6 @@ anywhere else or press Escape to close it.
 | One per row | on | The multi-column grid on home, subscriptions and channel pages |
 | Small player | on | The full-size video: it starts 360px wide, and theater mode (the button behind ‹ on the small player, or the T key) shows it big. Every video opens out of theater mode |
 | No Shorts | on | Shorts shelves, the sidebar entry, search filter and channel tab; Shorts links open in the normal player |
-| No ads or games | on | Feed ads, sponsored search results, the Playables shelf, merch shelves |
 | No home feed | off | Everything on the home page below the filter chips |
 | No suggestions | off | Suggested videos beside and under the player |
 | No comments | off | The comments section |
