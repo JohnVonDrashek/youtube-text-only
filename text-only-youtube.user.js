@@ -1,11 +1,12 @@
 // ==UserScript==
 // @name         Text-Only YouTube
 // @namespace    youtube-text-only
-// @version      0.5.1
+// @version      0.7.2
 // @description  YouTube as a plain text list: no thumbnails, no profile pictures, no Shorts.
 // @downloadURL  https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
 // @updateURL    https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
 // @match        https://www.youtube.com/*
+// @match        https://m.youtube.com/*
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFiUlEQVR4nNWaS2xUVRzGf/9zb2emnTY8iqUYKEqRR4TUqjUIQtyxMzEkJSG4KktCMEYSNKZ1QwOJcYEFFg0uYANscOmKjQbBqpAArQa0YAbUtFXoYzpz7z3HxbnTl/OinRnql9zFzLlz7ved//PcM5ADBuQKuLnGK4Ur4HaCyjWeleBFcAQCwL8BcaBVYLMHjWXiOQVlryEH+lPw0+vwOMOp3XKaBclGvh2Cb6EhDocE3nOgKZrt5jLBAJ69Hhm4MAqf74QH2UTInB86AsE1eLcGvojB8xNAGrSArhD/DBdVBSoOTMLfSfjgDfhyrgiZ8QNHIPgeDtbCybQl7mO/r9Tiz4KxxghccOPAY/i0DbrMtIvb4Mj4/HV4pxZOJiEIV919VuQBBETA9UGPgr8MOr+DDoHgIjgA0gmqC0w/LE/CgAv1aTCSJ/KfEbRrLZIGXm6BQUDU26AEzBi8vwRWpCFYhOQBlAcmDtU+fCxWjAjA1xBfDncjsNKzA4tRAAaMA2iYcGHdK/CXAqiH1hpoTC9i8mBjIgBdB/E0vAUhWQNbItbvK5oq5wOxVjAKtkJYiQWeK5htpMLJyJjcQyAGGqCYXkcpO1meCcsCCZOozu8UBQVorRHAqa6unAgRgmQSYwxKJO9zcwtQCq011Zs3s/b0aaLr1k1NXlaEZL2HD3lw6BBj16/jKIXJYYm8FhCleKG3l9rt20tPtAAia9bw4rlz3G5pwaRSduGyWCK7gND3VCRCtLkZ43kQBDYeKgFjQCkiTU24NTV4k5NIDstnF2AM4jj46TRDZ86wqrMTqqrKSTkrhnp7SY+MzM+FTBDgiJDo6mLixg1iGzfagQrFQPr+fUYuXECJYOYVxOFkIsLw5ctUOInazFfEfUXted1oNKcPlgvGGEw6XTB1FxZgDH4q9T+0QLjixhhW7N1LbNOm8OvyWiLj7+nBQYbPn5+uxDkskVOAKIUfBDQdO0bj0aOlZ1oEanfu5LcDB2wWeioBIpggwI1EqO/osL6odWXrgAjL9+8nceQI3siItXzRhSwsJIHvkxoYoGrXrnJTzopUfz/++Hhet80fxFoz2NFBU08P0ebm6Q6xnAg7Xy+R4MHhw+hUCqVUzq40twCtUUDy7l1+3r0bx63gW0YRtOdNbw/ztNQFWanQ743vl4hdcRAR6zoL3Q8IYLQuSR0QbHbL1xpMochNVH4BIgRa40QiRBoaMGFr8bTIEPYSCYLQNUuFvHUg0Jq6HTt44exZIqtXzz+IQzdI3r7Nr/v2MXnvnt1pFXCPYpC7Gw1b6rWnThHbsGHBDzLGEG9rY83x4/yyZ491pQXPmm9DYwxKKZz6etDaBvECCpnxfSQWw21osJ/nPdNsZGeU2dB4Hn90d4NSSCSCuO68LxWLoScnedTdDZTujXHBDc2fPT2MX7tGbP36BQdx8uZNJgYGcMJWpRTICMjOKnSjsb4+Rvv6FvwwgbxV9SnnEggFaBg2udxSa5RSSAkaOaN1qcgbDcMQClBwx7Ov61RWU2idc1NdaRgQbVf/FoRB7MMP4zBcZQcWB9PsMArUE0hVwTcA6gq42+CJgnNxa4XFLCCosxwvt0LCgCPGWsH8CKsUDAjEPWCxndKEhxvaBeNDSyv0XwKlBPQlUK/BQx8Oxm250rp0tWbBMPbswl8KzgR89CrcuQSq3R6HTd2UOWbtWgqdo0CwSI5ZBZxlICPQ0wYHZx6zThUygSAc6OqDRBQ+q4W6MSskkApbxIAocGrBTUH6H/ikDU7M+BtEhvdsZE7Cr8JLcfhQQ3s1LHGonIJMKkzCuMBXE3BiG9wM07yee+9/MPM4/xY0evCmwJYAVuoyu5Njg3VI4I7A1a3w+1xORcGAMsW9HCsrLoJj8mTEfwEzCDEAGj90CQAAAABJRU5ErkJggg==
 // @run-at       document-start
 // @inject-into  content
@@ -19,8 +20,8 @@
 // @connect      api.typesafe.ai
 // ==/UserScript==
 
-// Runs at document-start on youtube.com, in the userscript manager's sandbox
-// rather than the page's. Sections, in order: the switches, the genres, the
+// Runs at document-start on youtube.com and its phone site, m.youtube.com,
+// in the userscript manager's sandbox rather than the page's. Sections, in order: the switches, the genres, the
 // stylesheet, the page fixes, the Not interested button, genre sorting, the
 // call to JEV and the settings panel. Lucide (https://lucide.dev, ISC
 // license) comes in through @require.
@@ -36,12 +37,21 @@ const SETTINGS = [
   { key: 'list', attr: 'ytt-list', on: true, label: 'One per row' },
   { key: 'player', attr: 'ytt-small-player', on: true, label: 'Small player' },
   { key: 'shorts', attr: 'ytt-shorts', on: true, label: 'No Shorts' },
+  { key: 'posts', attr: 'ytt-posts', on: true, label: 'No posts' },
+  { key: 'polls', attr: 'ytt-polls', on: true, label: 'No polls' },
   { key: 'home', attr: 'ytt-home', on: false, label: 'No home feed' },
   { key: 'related', attr: 'ytt-related', on: false, label: 'No suggestions' },
   { key: 'comments', attr: 'ytt-comments', on: false, label: 'No comments' },
 ];
 
 const DEFAULTS = Object.fromEntries(SETTINGS.map(s => [s.key, s.on]));
+
+// m.youtube.com, YouTube's phone site, is built from different parts.
+const MOBILE = location.hostname === 'm.youtube.com';
+
+// A video on the home feed, on either site. ytt-on-home marks the phone
+// site's home page (see markHome()).
+const HOME_ITEM = ':is(ytd-browse[page-subtype="home"] ytd-rich-item-renderer, [ytt-on-home] ytm-rich-item-renderer)';
 
 // ---------- Genres ----------
 // The genres JEV picks from, one per video, with the Lucide icon shown for
@@ -112,14 +122,21 @@ html[ytt-text] .ytp-pause-overlay,
 html[ytt-text] .ytp-autonav-endscreen-upnext-thumbnail,
 html[ytt-text] .branding-img-container,
 html[ytt-text] .iv-branding,
-html[ytt-text] .ytp-suggested-action-product-thumbnail {
+html[ytt-text] .ytp-suggested-action-product-thumbnail,
+/* m.youtube.com: thumbnails in search results and under the player, and
+   pictures in posts and poll choices. Home and channel pages use the same parts as above. */
+html[ytt-text] ytm-media-item .media-item-thumbnail-container,
+html[ytt-text] ytm-thumbnail-cover,
+html[ytt-text] ytm-backstage-image-renderer,
+html[ytt-text] ytm-post-multi-image-renderer,
+html[ytt-text] .ytPollRendererHostChoiceImage {
   display: none !important;
 }
 
 /* ---------- Text only: profile pictures and banners ---------- */
 
 html[ytt-text] yt-img-shadow:not(ytd-masthead *, ytd-guide-entry-renderer *),
-html[ytt-text] yt-avatar-shape:not(ytd-masthead *),
+html[ytt-text] yt-avatar-shape:not(ytd-masthead *, ytm-pivot-bar-item-renderer *),
 html[ytt-text] yt-decorated-avatar-view-model,
 html[ytt-text] .ytLockupMetadataViewModelAvatar,
 html[ytt-text] [class*="lockup-metadata-view-model__avatar"],
@@ -130,7 +147,11 @@ html[ytt-text] ytd-video-owner-renderer > a,
 html[ytt-text] ytd-channel-renderer #avatar-section,
 html[ytt-text] yt-image-banner-view-model,
 html[ytt-text] #page-header-banner,
-html[ytt-text] ytd-c4-tabbed-header-renderer #banner {
+html[ytt-text] ytd-c4-tabbed-header-renderer #banner,
+html[ytt-text] .ytPageHeaderViewModelBannerContainer,
+html[ytt-text] ytm-profile-icon,
+html[ytt-text] ytw-channel-thumbnail-with-link-renderer,
+html[ytt-text] .YtmCompactMediaItemImage {
   display: none !important;
 }
 
@@ -146,6 +167,17 @@ html[ytt-text] ytd-masthead #avatar-btn yt-img-shadow {
   background: transparent !important;
 }
 
+/* The same on m.youtube.com, where your picture is on the You tab in the
+   bottom bar. */
+html[ytt-text] ytm-pivot-bar-item-renderer .ytSpecAvatarShapeHost > * {
+  visibility: hidden !important;
+}
+html[ytt-text] ytm-pivot-bar-item-renderer .ytSpecAvatarShapeHost {
+  box-sizing: border-box;
+  border: 2px solid var(--yt-spec-text-secondary, #888);
+  border-radius: 50%;
+}
+
 /* Sidebar subscriptions keep an empty slot where the picture was, so their
    names line up with the icon rows above and below. */
 html[ytt-text] ytd-guide-entry-renderer yt-img-shadow {
@@ -154,21 +186,22 @@ html[ytt-text] ytd-guide-entry-renderer yt-img-shadow {
 
 /* ---------- Blurred thumbnails ---------- */
 /* Home feed thumbnails come back blurred, and the one under the pointer comes
-   into focus. The blur is on the picture alone, so the duration badge stays
-   sharp, and the slight zoom keeps the blur's faded edge out of sight. */
+   into focus. On a touchscreen the first tap does that instead. The blur is
+   on the picture alone, so the duration badge stays sharp, and the slight
+   zoom keeps the blur's faded edge out of sight. */
 
-html[ytt-blur] ytd-browse[page-subtype="home"] ytd-rich-item-renderer .ytLockupViewModelContentImage {
+html[ytt-blur] ${HOME_ITEM} .ytLockupViewModelContentImage {
   display: flex !important;
 }
-html[ytt-blur] ytd-browse[page-subtype="home"] ytd-rich-item-renderer yt-thumbnail-view-model {
+html[ytt-blur] ${HOME_ITEM} yt-thumbnail-view-model {
   display: block !important;
 }
-html[ytt-blur] ytd-browse[page-subtype="home"] ytd-rich-item-renderer .ytThumbnailViewModelImage img {
+html[ytt-blur] ${HOME_ITEM} .ytThumbnailViewModelImage img {
   filter: blur(var(--ytt-blur, 16px)) !important;
   transform: scale(1.2) !important;
   transition: filter 0.2s, transform 0.2s !important;
 }
-html[ytt-blur] ytd-browse[page-subtype="home"] ytd-rich-item-renderer .ytLockupViewModelContentImage:hover img {
+html[ytt-blur] ${HOME_ITEM} .ytLockupViewModelContentImage:is(:hover, [ytt-revealed]) img {
   filter: none !important;
   transform: none !important;
 }
@@ -176,22 +209,22 @@ html[ytt-blur] ytd-browse[page-subtype="home"] ytd-rich-item-renderer .ytLockupV
 /* With one video per row, each thumbnail sits to the left of its title,
    small enough that a row is about as tall as a text-only row with a
    two-line title. A smaller picture needs less blur to hide it. */
-html[ytt-blur][ytt-list] ytd-browse[page-subtype="home"] ytd-rich-item-renderer .ytLockupViewModelHost {
+html[ytt-blur][ytt-list] ${HOME_ITEM} .ytLockupViewModelHost {
   flex-direction: row !important;
   align-items: center !important;
   gap: 16px;
 }
-html[ytt-blur][ytt-list] ytd-browse[page-subtype="home"] ytd-rich-item-renderer .ytLockupViewModelContentImage {
+html[ytt-blur][ytt-list] ${HOME_ITEM} .ytLockupViewModelContentImage {
   --ytt-blur: 8px;
   flex: none !important;
   width: 112px !important;
   margin: 0 !important;
   padding: 0 !important;
 }
-html[ytt-blur][ytt-list] ytd-browse[page-subtype="home"] ytd-rich-item-renderer yt-thumbnail-view-model {
+html[ytt-blur][ytt-list] ${HOME_ITEM} yt-thumbnail-view-model {
   border-radius: 8px !important;
 }
-html[ytt-blur][ytt-list] ytd-browse[page-subtype="home"] ytd-rich-item-renderer .ytLockupViewModelMetadata {
+html[ytt-blur][ytt-list] ${HOME_ITEM} .ytLockupViewModelMetadata {
   flex: 1 !important;
   min-width: 0 !important;
 }
@@ -250,6 +283,14 @@ html[ytt-list][ytt-text] ytd-rich-shelf-renderer #contents-container > #contents
   margin-bottom: 0 !important;
   padding: 12px 0;
   border-bottom: 1px solid var(--yt-spec-10-percent-layer, rgba(128, 128, 128, 0.25));
+}
+
+/* The phone site lays its feed out as inline blocks with a fixed width, so
+   on a wide screen they wrap into columns. */
+html[ytt-list] ytm-rich-grid-renderer .rich-grid-renderer-contents > ytm-rich-item-renderer {
+  display: block !important;
+  width: auto !important;
+  max-width: 820px;
 }
 
 /* Suggestions beside or under the player stay a single column too. */
@@ -370,21 +411,53 @@ html[ytt-shorts] ytd-guide-entry-renderer:has(a[title="YouTube Shorts"]),
 html[ytt-shorts] ytd-mini-guide-entry-renderer[aria-label="Shorts"],
 html[ytt-shorts] ytd-mini-guide-entry-renderer[aria-label="YouTube Shorts"],
 html[ytt-shorts] yt-tab-shape[tab-title="Shorts"],
+html[ytt-shorts] ytm-pivot-bar-item-renderer:has(.pivot-shorts),
+html[ytt-shorts] ytm-reel-shelf-renderer,
+html[ytt-shorts] ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model),
+html[ytt-shorts] ytm-rich-item-renderer:has(a[href^="/shorts/"]),
+html[ytt-shorts] ytm-video-with-context-renderer:has(a[href^="/shorts/"]),
+html[ytt-shorts] ytm-compact-video-renderer:has(a[href^="/shorts/"]),
 html[ytt-shorts] [ytt-shorts-entry] {
+  display: none !important;
+}
+
+/* ---------- No posts ---------- */
+/* Text, picture and poll updates from channels, in the home and
+   subscription feeds. A channel's own Posts tab keeps them, since that's
+   where you'd go to read them. */
+
+html[ytt-posts] :is(ytd-rich-section-renderer, ytd-rich-item-renderer):has(ytd-post-renderer, ytd-backstage-post-thread-renderer),
+html[ytt-posts] :is(ytm-rich-section-renderer, ytm-rich-item-renderer):has(ytm-backstage-post-thread-renderer, ytm-post-renderer) {
+  display: none !important;
+}
+
+/* ---------- No polls ---------- */
+/* Poll and quiz posts. Every desktop post carries an empty, hidden poll and
+   quiz, so only ones without [hidden] count. On the phone site each post on
+   the home feed is its own section. */
+
+html[ytt-polls] :is(ytd-backstage-post-thread-renderer, ytd-rich-item-renderer):has(ytd-backstage-poll-renderer:not([hidden]), ytd-backstage-quiz-renderer:not([hidden]), yt-poll-renderer),
+html[ytt-polls] :is(ytm-backstage-post-thread-renderer, ytm-rich-section-renderer):has(yt-poll-renderer, ytm-backstage-poll-renderer, ytm-backstage-quiz-renderer) {
   display: none !important;
 }
 
 /* ---------- Optional ---------- */
 
-html[ytt-home] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer {
+/* On m.youtube.com, ytt-on-home marks the home page (see markHome()) and
+   the comments are a card under the video that opens them. */
+html[ytt-home] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
+html[ytt-home][ytt-on-home] ytm-rich-grid-renderer {
   display: none !important;
 }
 
-html[ytt-related] ytd-watch-next-secondary-results-renderer {
+html[ytt-related] ytd-watch-next-secondary-results-renderer,
+html[ytt-related] .related-items-container {
   display: none !important;
 }
 
-html[ytt-comments] ytd-comments#comments {
+html[ytt-comments] ytd-comments#comments,
+html[ytt-comments] yt-carousel-item-view-model:has(comments-entry-point-teaser-view-model),
+html[ytt-comments] comments-entry-point-teaser-view-model {
   display: none !important;
 }
 
@@ -392,7 +465,7 @@ html[ytt-comments] ytd-comments#comments {
 /* Genre sorting: the sort button on feed pages, the genre icon beside each
    sorted video, and narrowing the feed to one genre. */
 
-ytd-rich-item-renderer[ytt-off-genre] {
+:is(ytd-rich-item-renderer, ytm-rich-item-renderer)[ytt-off-genre] {
   display: none !important;
 }
 
@@ -457,6 +530,11 @@ html .ytt-genre[unsure] {
 html[dark] #ytt-sort {
   background: #f1f1f1;
   color: #0f0f0f;
+}
+/* On m.youtube.com it clears the bottom bar. */
+html[ytt-mobile] #ytt-sort {
+  right: 16px;
+  bottom: 72px;
 }
 #ytt-sort[aria-pressed="true"] {
   box-shadow: 0 0 0 3px #3ea6ff, 0 2px 8px rgba(0, 0, 0, 0.25);
@@ -528,8 +606,37 @@ html[dark] #ytt-sort {
   height: 20px;
 }
 
+/* ---------- Settings button ---------- */
+/* The button in YouTube's top bar that opens the settings panel, drawn like
+   the top bar's own icon buttons. It takes the top bar's text color, which
+   is light on the phone site's dark watch page. */
+
+.ytt-settings {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 4px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.ytt-settings:hover {
+  background: var(--yt-spec-10-percent-layer, rgba(0, 0, 0, 0.1));
+}
+.ytt-settings svg {
+  width: 22px;
+  height: 22px;
+}
+
 /* While the button works the real menu, the menu stays out of sight. */
-html[ytt-quiet-menu] ytd-popup-container tp-yt-iron-dropdown {
+html[ytt-quiet-menu] ytd-popup-container tp-yt-iron-dropdown,
+html[ytt-quiet-menu] bottom-sheet-container {
   opacity: 0 !important;
 }
 
@@ -590,10 +697,20 @@ html[ytt-text] .ytNotificationMultiActionRendererButton button {
 const root = document.documentElement;
 let settings = { ...DEFAULTS, ...GM_getValue('settings', {}) };
 
+// A few rules and the sort button need to know which site they're on.
+root.toggleAttribute('ytt-mobile', MOBILE);
+
+// The phone site's home page has no attribute to tell it apart, so it's
+// marked here for the No home feed rule.
+function markHome() {
+  root.toggleAttribute('ytt-on-home', location.pathname === '/');
+}
+
 function apply() {
   for (const s of SETTINGS) root.toggleAttribute(s.attr, !!settings[s.key]);
   redirectShorts();
   fillThumbs();
+  markHome();
   // The player only re-measures itself on resize, so tell it the small-player
   // rule may have changed its box.
   window.dispatchEvent(new Event('resize'));
@@ -658,7 +775,7 @@ function redirectShorts() {
 // YouTube only loads a thumbnail once it has been on screen, so the ones
 // that were hidden when Blurred thumbnails came on stay empty. Those get
 // YouTube's standard 320px picture for the video instead.
-const BLUR_THUMB = 'ytd-browse[page-subtype="home"] ytd-rich-item-renderer a.ytLockupViewModelContentImage';
+const BLUR_THUMB = `${HOME_ITEM} a.ytLockupViewModelContentImage`;
 
 function fillThumbs() {
   if (!settings.blur) return;
@@ -678,6 +795,19 @@ for (const type of ['mouseover', 'mouseenter', 'mousemove', 'pointerover', 'poin
   }, true);
 }
 
+// A touchscreen has no hover, so there the first tap on a blurred thumbnail
+// brings it into focus and the next one opens the video.
+const TOUCH = MOBILE || matchMedia('(hover: none)').matches;
+
+window.addEventListener('click', e => {
+  if (!settings.blur || !TOUCH) return;
+  const thumb = e.target.closest?.(BLUR_THUMB);
+  if (!thumb || thumb.hasAttribute('ytt-revealed')) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  thumb.setAttribute('ytt-revealed', '');
+}, true);
+
 // Sidebar entries, search filter chips and channel tabs named "Shorts" carry
 // no attribute CSS can match, so they are tagged here.
 const SHORTS_TEXT = /^(youtube\s+)?shorts$/i;
@@ -685,6 +815,7 @@ const TEXT_TARGETS = [
   'ytd-guide-entry-renderer',
   'ytd-mini-guide-entry-renderer',
   'yt-chip-cloud-chip-renderer',
+  'ytm-chip-cloud-chip-renderer',
   'yt-tab-shape',
 ].join(',');
 
@@ -711,6 +842,7 @@ new MutationObserver(() => {
     queued = false;
     tagShortsByText();
     fillThumbs();
+    markHome();
   });
 }).observe(root, { childList: true, subtree: true });
 
@@ -723,6 +855,11 @@ document.addEventListener('yt-navigate-start', () => {
 document.addEventListener('yt-navigate-finish', () => {
   redirectShorts();
   leaveTheater();
+});
+// The phone site's version of yt-navigate-finish.
+window.addEventListener('state-navigateend', () => {
+  redirectShorts();
+  markHome();
 });
 
 apply();
@@ -747,6 +884,10 @@ GM_addValueChangeListener('settings', (name, old, value, remote) => {
 // sends feedback. Reading that data takes Firefox, where a userscript can
 // reach the page's objects through wrappedJSObject. Elsewhere no button
 // appears.
+//
+// The phone site keeps no data on its elements, so there the entry is found
+// in the open menu by the icon it draws, a crossed-out circle, and the
+// button goes only on the home feed, where every video's menu has one.
 
 const MENU_SLOT = '.ytLockupMetadataViewModelMenuButton, [class*="lockup-metadata-view-model__menu-button"]';
 
@@ -792,6 +933,17 @@ function popupItem(entry) {
     .find(el => el.textContent.trim() === entry.label) || null;
 }
 
+// The path of the phone site's crossed-out circle icon.
+const HIDE_ICON = 'M12 1C5.925 1 1 5.925 1 12s4.925 11 11 11 11-4.925 11-11S18.075 1 12 1Zm0 2a9 9 0 018.246 12.605L4.755 6.661A8.99 8.99 0 0112 3ZM3.754 8.393l15.491 8.944A9 9 0 013.754 8.393Z';
+
+// The open bottom sheet's Not interested entry on the phone site, or null.
+function sheetItem() {
+  for (const item of document.querySelectorAll('bottom-sheet-container:not([hidden]) yt-list-item-view-model')) {
+    if (item.querySelector('svg path')?.getAttribute('d') === HIDE_ICON) return item;
+  }
+  return null;
+}
+
 const nextFrame = () => new Promise(r => requestAnimationFrame(r));
 
 // Checks `find` every frame until it returns something or `ms` runs out.
@@ -808,14 +960,22 @@ async function waitFor(find, ms) {
 let dismissing = false;
 
 async function dismiss(lockup, btn) {
-  const entry = entryOf(viewData(lockup));
+  const entry = MOBILE ? null : entryOf(viewData(lockup));
   const menuButton = lockup.querySelector(MENU_SLOT)?.querySelector('button');
-  if (dismissing || !entry || !menuButton) return;
+  if (dismissing || !(MOBILE || entry) || !menuButton) return;
   dismissing = true;
   btn.toggleAttribute('busy', true);
   root.toggleAttribute('ytt-quiet-menu', true);
   try {
     menuButton.click();
+    if (MOBILE) {
+      const item = await waitFor(sheetItem, 3000);
+      if (!item) return; // the menu shows as usual, to finish by hand
+      await nextFrame();
+      item.querySelector('button')?.click();
+      await waitFor(() => !document.querySelector('bottom-sheet-container:not([hidden]) yt-list-item-view-model'), 1000);
+      return;
+    }
     // One more frame after the data matches, so the drawn menu has caught up.
     let item = await waitFor(() => popupItem(entry), 3000);
     if (item) await nextFrame();
@@ -837,7 +997,9 @@ function placeDismiss() {
   for (const lockup of document.querySelectorAll('yt-lockup-view-model')) {
     const slot = lockup.querySelector(MENU_SLOT);
     if (!slot) continue;
-    const entry = entryOf(viewData(lockup));
+    const entry = MOBILE
+      ? lockup.closest('[ytt-on-home] ytm-rich-item-renderer') && { label: 'Not interested' }
+      : entryOf(viewData(lockup));
     let btn = slot.previousElementSibling?.matches('.ytt-dismiss') ? slot.previousElementSibling : null;
     if (!entry) {
       btn?.remove();
@@ -928,8 +1090,10 @@ button.addEventListener('click', () => {
 
 // Feed pages are the ones built around a list of videos: home,
 // subscriptions and a channel's videos.
+const RICH_ITEM = 'ytd-rich-item-renderer, ytm-rich-item-renderer';
+
 function feed() {
-  return document.querySelector('ytd-browse:not([hidden]) ytd-rich-grid-renderer');
+  return document.querySelector('ytd-browse:not([hidden]) ytd-rich-grid-renderer, ytm-rich-grid-renderer');
 }
 
 function videoOf(item) {
@@ -948,7 +1112,7 @@ function unsorted() {
   if (!grid) return [];
   const seen = new Set();
   const out = [];
-  for (const item of grid.querySelectorAll('ytd-rich-item-renderer')) {
+  for (const item of grid.querySelectorAll(RICH_ITEM)) {
     if (!item.getClientRects().length) continue;
     const v = videoOf(item);
     if (!v || covered.has(v.id) || seen.has(v.id)) continue;
@@ -1014,7 +1178,7 @@ function render() {
   const grid = feed();
   button.hidden = !grid;
   if (!grid) return;
-  for (const item of grid.querySelectorAll('ytd-rich-item-renderer')) {
+  for (const item of grid.querySelectorAll(RICH_ITEM)) {
     const id = videoOf(item)?.id;
     const g = covered.has(id) ? genreOf.get(id) : null;
     placeTag(item, g);
@@ -1072,12 +1236,14 @@ function soon() {
 new MutationObserver(soon).observe(root, { childList: true, subtree: true });
 
 // Every page starts plain.
-document.addEventListener('yt-navigate-finish', () => {
+function pageChanged() {
   covered.clear();
   only = '';
   if (status !== 'busy') status = '';
   soon();
-});
+}
+document.addEventListener('yt-navigate-finish', pageChanged);
+window.addEventListener('state-navigateend', pageChanged);
 
 const cache = GM_getValue('genreCache', null);
 if (cache?.for === GENRES_VERSION) {
@@ -1194,6 +1360,8 @@ const SWITCH_ICONS = {
   home: 'House',
   related: 'PanelRight',
   comments: 'MessageSquare',
+  posts: 'Megaphone',
+  polls: 'Vote',
 };
 
 const PANEL_CSS = `
@@ -1438,9 +1606,12 @@ function closeSettings() {
   panel = null;
 }
 
-// A click anywhere else on the page closes the panel.
+// A click anywhere else on the page closes the panel. The top bar button
+// toggles it itself.
 document.addEventListener('pointerdown', e => {
-  if (panel && !e.composedPath().includes(panel)) closeSettings();
+  if (!panel) return;
+  const path = e.composedPath();
+  if (!path.includes(panel) && !path.some(el => el.classList?.contains('ytt-settings'))) closeSettings();
 }, true);
 
 // Keys pressed in the panel stop here, so typing the key doesn't set off
@@ -1455,3 +1626,36 @@ for (const type of ['keydown', 'keypress', 'keyup']) {
 }
 
 GM_registerMenuCommand('Settings', () => (panel ? closeSettings() : openSettings()));
+
+// A button in YouTube's top bar opens the panel too, since the userscript
+// manager's menu is hard to reach on a phone. It goes at the start of the
+// top bar's right-hand buttons, and goes back in whenever YouTube rebuilds
+// the top bar.
+const TOP_BAR_SLOT = 'ytd-masthead #end, .mobile-topbar-header-content';
+
+function placeSettingsButton() {
+  const slot = document.querySelector(TOP_BAR_SLOT);
+  if (!slot || slot.querySelector(':scope > .ytt-settings')) return;
+  const btn = document.createElement('button');
+  btn.className = 'ytt-settings';
+  btn.title = 'Text-Only YouTube settings';
+  btn.setAttribute('aria-label', btn.title);
+  btn.append(icon('SlidersHorizontal'));
+  btn.addEventListener('click', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (panel) closeSettings();
+    else openSettings();
+  });
+  slot.prepend(btn);
+}
+
+let settingsQueued = false;
+new MutationObserver(() => {
+  if (settingsQueued) return;
+  settingsQueued = true;
+  requestAnimationFrame(() => {
+    settingsQueued = false;
+    placeSettingsButton();
+  });
+}).observe(root, { childList: true, subtree: true });

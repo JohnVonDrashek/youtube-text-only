@@ -3,7 +3,7 @@
 A userscript that turns YouTube into a plain list of titles. Thumbnails,
 channel pictures, banners and Shorts are hidden everywhere except the video
 you're watching, and the home, subscriptions and channel pages show one video
-per row.
+per row. It works on YouTube's phone site, m.youtube.com, too.
 
 ## Install
 
@@ -16,6 +16,14 @@ Share that same link to give someone else the script. Violentmonkey checks it
 for updates, so raise `@version` whenever you push a change and installed
 copies pick it up.
 
+### On an Android phone
+
+Install Firefox, add [Violentmonkey](https://addons.mozilla.org/firefox/addon/violentmonkey/)
+from Firefox's add-ons, then open the same link in Firefox and tap
+**Install**. Leave Desktop site off, so YouTube serves its phone site.
+
+### Editing
+
 To keep editing the file in this folder, turn on **Allow access to file URLs**
 for Violentmonkey in `chrome://extensions`, drag the file into a Chrome tab
 and tick the option to track the local file on the install page. Violentmonkey
@@ -24,17 +32,20 @@ YouTube tab to see the change.
 
 ## Switches
 
-On a YouTube tab, open Violentmonkey's menu and choose **Settings** under
-Text-Only YouTube. The panel opens in the top-right corner of the page; click
-anywhere else or press Escape to close it.
+Click the sliders button in YouTube's top bar, to the left of YouTube's own
+buttons. **Settings** in Violentmonkey's menu opens the same panel. It shows
+in the top-right corner of the page; click anywhere else or press Escape to
+close it.
 
 | Switch | Default | What it hides |
 | --- | --- | --- |
 | Text only | on | Thumbnails, profile pictures, channel banners, hover previews, end-of-video walls and cards, the channel watermark |
-| Blurred thumbnails | off | Home feed thumbnails until you hover one. They come back blurred, and with One per row on they sit small beside each title, so rows stay about as tall as text-only ones |
+| Blurred thumbnails | off | Home feed thumbnails until you hover one, or on a phone, tap it (tap again to open the video). They come back blurred, and with One per row on they sit small beside each title, so rows stay about as tall as text-only ones |
 | One per row | on | The multi-column grid on home, subscriptions and channel pages |
-| Small player | on | The full-size video: it starts 360px wide, and theater mode (the button behind ‹ on the small player, or the T key) shows it big. Every video opens out of theater mode |
-| No Shorts | on | Shorts shelves, the sidebar entry, search filter and channel tab; Shorts links open in the normal player |
+| Small player | on | The full-size video on desktop: it starts 360px wide, and theater mode (the button behind ‹ on the small player, or the T key) shows it big. Every video opens out of theater mode |
+| No Shorts | on | Shorts shelves, the sidebar entry, search filter and channel tab, and the Shorts tab in the phone site's bottom bar; Shorts links open in the normal player |
+| No posts | on | Text, picture and poll updates from channels in the home and subscription feeds. A channel's own Posts tab still shows them |
+| No polls | on | Poll and quiz posts, for when No posts is off |
 | No home feed | off | Everything on the home page below the filter chips |
 | No suggestions | off | Suggested videos beside and under the player |
 | No comments | off | The comments section |
@@ -45,8 +56,11 @@ Every video that has **Not interested** in its ⋮ menu gets a ⊘ button right
 next to that menu. One click does the same thing as the menu entry, and
 YouTube still shows its Undo.
 
-This only works in Firefox. The button finds the menu entry by reading
-YouTube's page data, which Chrome doesn't let userscripts see.
+This only works in Firefox. On desktop the button finds the menu entry by
+reading YouTube's page data, which Chrome doesn't let userscripts see. The
+phone site keeps no data on its video rows, so there the button opens the
+menu out of sight and picks the entry by its crossed-out circle icon. It
+shows on the phone site's home feed.
 
 ## Genres
 
@@ -93,11 +107,14 @@ The script's sections, in order:
 
 - **Switches** lists the switches and their defaults.
 - **Genres** is the genre list.
-- **Stylesheet** holds every hiding rule, grouped by switch.
-- **Page fixes** turns the switches into attributes on `<html>`, redirects
-  `/shorts/` links, keeps theater mode from being the default, loads blurred
-  thumbnails YouTube skipped, keeps hover previews from starting behind them
-  and tags Shorts entries that only text can identify.
+- **Stylesheet** holds every hiding rule, grouped by switch. Rules for the
+  phone site sit in the same groups, since it's built from `ytm-` elements
+  where desktop uses `ytd-`.
+- **Page fixes** turns the switches into attributes on `<html>`, marks the
+  phone site and its home page, redirects `/shorts/` links, keeps theater
+  mode from being the default, loads blurred thumbnails YouTube skipped,
+  keeps hover previews from starting behind them and tags Shorts entries that
+  only text can identify.
 - **Genre sorting** adds the genre button and icons.
 - **Asking JEV** makes the JEV requests.
 - **Settings panel** is the panel that Violentmonkey's menu opens.
