@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Text-Only YouTube
 // @namespace    youtube-text-only
-// @version      0.4.1
+// @version      0.5.1
 // @description  YouTube as a plain text list: no thumbnails, no profile pictures, no Shorts.
 // @downloadURL  https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
 // @updateURL    https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
@@ -32,6 +32,7 @@
 
 const SETTINGS = [
   { key: 'text', attr: 'ytt-text', on: true, label: 'Text only' },
+  { key: 'blur', attr: 'ytt-blur', on: false, label: 'Blurred thumbnails' },
   { key: 'list', attr: 'ytt-list', on: true, label: 'One per row' },
   { key: 'player', attr: 'ytt-small-player', on: true, label: 'Small player' },
   { key: 'shorts', attr: 'ytt-shorts', on: true, label: 'No Shorts' },
@@ -149,6 +150,50 @@ html[ytt-text] ytd-masthead #avatar-btn yt-img-shadow {
    names line up with the icon rows above and below. */
 html[ytt-text] ytd-guide-entry-renderer yt-img-shadow {
   visibility: hidden !important;
+}
+
+/* ---------- Blurred thumbnails ---------- */
+/* Home feed thumbnails come back blurred, and the one under the pointer comes
+   into focus. The blur is on the picture alone, so the duration badge stays
+   sharp, and the slight zoom keeps the blur's faded edge out of sight. */
+
+html[ytt-blur] ytd-browse[page-subtype="home"] ytd-rich-item-renderer .ytLockupViewModelContentImage {
+  display: flex !important;
+}
+html[ytt-blur] ytd-browse[page-subtype="home"] ytd-rich-item-renderer yt-thumbnail-view-model {
+  display: block !important;
+}
+html[ytt-blur] ytd-browse[page-subtype="home"] ytd-rich-item-renderer .ytThumbnailViewModelImage img {
+  filter: blur(var(--ytt-blur, 16px)) !important;
+  transform: scale(1.2) !important;
+  transition: filter 0.2s, transform 0.2s !important;
+}
+html[ytt-blur] ytd-browse[page-subtype="home"] ytd-rich-item-renderer .ytLockupViewModelContentImage:hover img {
+  filter: none !important;
+  transform: none !important;
+}
+
+/* With one video per row, each thumbnail sits to the left of its title,
+   small enough that a row is about as tall as a text-only row with a
+   two-line title. A smaller picture needs less blur to hide it. */
+html[ytt-blur][ytt-list] ytd-browse[page-subtype="home"] ytd-rich-item-renderer .ytLockupViewModelHost {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 16px;
+}
+html[ytt-blur][ytt-list] ytd-browse[page-subtype="home"] ytd-rich-item-renderer .ytLockupViewModelContentImage {
+  --ytt-blur: 8px;
+  flex: none !important;
+  width: 112px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[ytt-blur][ytt-list] ytd-browse[page-subtype="home"] ytd-rich-item-renderer yt-thumbnail-view-model {
+  border-radius: 8px !important;
+}
+html[ytt-blur][ytt-list] ytd-browse[page-subtype="home"] ytd-rich-item-renderer .ytLockupViewModelMetadata {
+  flex: 1 !important;
+  min-width: 0 !important;
 }
 
 /* ---------- One video per row ---------- */
@@ -538,8 +583,9 @@ html[ytt-text] .ytNotificationMultiActionRendererButton button {
 
 // ---------- Page fixes ----------
 // Sets the <html> attributes that turn each rule on, sends Shorts links to
-// the normal player, keeps theater mode from being the default, and tags the
-// few Shorts entries that can only be found by their text.
+// the normal player, keeps theater mode from being the default, fills in and
+// quiets the blurred thumbnails, and tags the few Shorts entries that can
+// only be found by their text.
 
 const root = document.documentElement;
 let settings = { ...DEFAULTS, ...GM_getValue('settings', {}) };
@@ -547,6 +593,7 @@ let settings = { ...DEFAULTS, ...GM_getValue('settings', {}) };
 function apply() {
   for (const s of SETTINGS) root.toggleAttribute(s.attr, !!settings[s.key]);
   redirectShorts();
+  fillThumbs();
   // The player only re-measures itself on resize, so tell it the small-player
   // rule may have changed its box.
   window.dispatchEvent(new Event('resize'));
@@ -608,6 +655,29 @@ function redirectShorts() {
   if (m) location.replace(`/watch?v=${m[1]}`);
 }
 
+// YouTube only loads a thumbnail once it has been on screen, so the ones
+// that were hidden when Blurred thumbnails came on stay empty. Those get
+// YouTube's standard 320px picture for the video instead.
+const BLUR_THUMB = 'ytd-browse[page-subtype="home"] ytd-rich-item-renderer a.ytLockupViewModelContentImage';
+
+function fillThumbs() {
+  if (!settings.blur) return;
+  for (const img of document.querySelectorAll(`${BLUR_THUMB} img:is(:not([src]), [src=""])`)) {
+    const id = new URL(img.closest('a').href).searchParams.get('v');
+    if (id) img.src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+  }
+}
+
+// Hovering a thumbnail also starts YouTube's hover preview. Text only hides
+// the preview, but it would still load and play the video out of sight, so
+// with both switches on YouTube never hears about the hover. CSS still sees
+// the pointer, and that's what takes the blur off.
+for (const type of ['mouseover', 'mouseenter', 'mousemove', 'pointerover', 'pointerenter', 'pointermove']) {
+  window.addEventListener(type, e => {
+    if (settings.blur && settings.text && e.target.closest?.(BLUR_THUMB)) e.stopImmediatePropagation();
+  }, true);
+}
+
 // Sidebar entries, search filter chips and channel tabs named "Shorts" carry
 // no attribute CSS can match, so they are tagged here.
 const SHORTS_TEXT = /^(youtube\s+)?shorts$/i;
@@ -640,6 +710,7 @@ new MutationObserver(() => {
   requestAnimationFrame(() => {
     queued = false;
     tagShortsByText();
+    fillThumbs();
   });
 }).observe(root, { childList: true, subtree: true });
 
@@ -1116,6 +1187,7 @@ function post(url, headers, data) {
 
 const SWITCH_ICONS = {
   text: 'Type',
+  blur: 'EyeOff',
   list: 'Rows3',
   player: 'PictureInPicture2',
   shorts: 'Smartphone',
