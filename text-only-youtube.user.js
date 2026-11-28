@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Text-Only YouTube
 // @namespace    youtube-text-only
-// @version      0.7.2
+// @version      0.7.3
 // @description  YouTube as a plain text list: no thumbnails, no profile pictures, no Shorts.
 // @downloadURL  https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
 // @updateURL    https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
@@ -796,7 +796,8 @@ for (const type of ['mouseover', 'mouseenter', 'mousemove', 'pointerover', 'poin
 }
 
 // A touchscreen has no hover, so there the first tap on a blurred thumbnail
-// brings it into focus and the next one opens the video.
+// brings it into focus and the next one opens the video. One is in focus at
+// a time, like hovering.
 const TOUCH = MOBILE || matchMedia('(hover: none)').matches;
 
 window.addEventListener('click', e => {
@@ -805,6 +806,7 @@ window.addEventListener('click', e => {
   if (!thumb || thumb.hasAttribute('ytt-revealed')) return;
   e.preventDefault();
   e.stopImmediatePropagation();
+  for (const el of document.querySelectorAll('[ytt-revealed]')) el.removeAttribute('ytt-revealed');
   thumb.setAttribute('ytt-revealed', '');
 }, true);
 
