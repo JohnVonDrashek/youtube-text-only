@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Text-Only YouTube
 // @namespace    youtube-text-only
-// @version      0.3.0
+// @version      0.4.1
 // @description  YouTube as a plain text list: no thumbnails, no profile pictures, no Shorts.
 // @downloadURL  https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
 // @updateURL    https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
@@ -21,8 +21,9 @@
 
 // Runs at document-start on youtube.com, in the userscript manager's sandbox
 // rather than the page's. Sections, in order: the switches, the genres, the
-// stylesheet, the page fixes, genre sorting, the call to JEV and the settings
-// panel. Lucide (https://lucide.dev, ISC license) comes in through @require.
+// stylesheet, the page fixes, the Not interested button, genre sorting, the
+// call to JEV and the settings panel. Lucide (https://lucide.dev, ISC
+// license) comes in through @require.
 
 // ---------- Switches ----------
 // Each setting turns on an attribute on <html>, and the stylesheet keys off
@@ -447,6 +448,92 @@ html[dark] #ytt-sort {
   font: 600 11px/18px Roboto, Arial, sans-serif;
   text-align: center;
 }
+
+/* ---------- Not interested ---------- */
+/* The button beside each video's ⋮ menu, drawn like the menu button.
+   YouTube pins the ⋮ to the row's top right (40px square, top -6px, right
+   -10px), so the auto left margin pushes this to the same edge and the
+   other margins put it just left of the ⋮, on the same line. */
+
+.ytt-dismiss {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: -4px 32px 0 auto;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--yt-spec-text-secondary, #606060);
+  cursor: pointer;
+}
+.ytt-dismiss:hover {
+  background: var(--yt-spec-10-percent-layer, rgba(0, 0, 0, 0.1));
+  color: var(--yt-spec-text-primary, #0f0f0f);
+}
+.ytt-dismiss[busy] {
+  opacity: 0.5;
+  cursor: progress;
+}
+.ytt-dismiss svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* While the button works the real menu, the menu stays out of sight. */
+html[ytt-quiet-menu] ytd-popup-container tp-yt-iron-dropdown {
+  opacity: 0 !important;
+}
+
+/* After Not interested, YouTube swaps the video for a "Video removed" box
+   with Undo and Tell us why, sized like a 16:9 thumbnail. With the pictures
+   gone it's one row instead: the message on the left, the buttons on the
+   right. */
+html[ytt-text] .ytDismissibleItemReplacedContent {
+  padding-top: 0 !important;
+}
+html[ytt-text] .ytDismissibleItemAspectRatioContainer {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+}
+html[ytt-text] notification-multi-action-renderer {
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 !important;
+  border: none !important;
+  text-align: start !important;
+}
+html[ytt-text] .ytNotificationMultiActionRendererTextContainer {
+  justify-content: flex-start !important;
+  margin: 0 !important;
+  color: var(--yt-spec-text-secondary, #606060);
+  font-weight: 400;
+}
+html[ytt-text] .ytNotificationMultiActionRendererButtonContainer {
+  flex: none !important;
+  flex-direction: row !important;
+  gap: 8px;
+  width: auto !important;
+}
+html[ytt-text] .ytNotificationMultiActionRendererButtonContainer > div {
+  width: auto !important;
+}
+html[ytt-text] .ytNotificationMultiActionRendererButton {
+  flex: none !important;
+  padding: 0 !important;
+}
+html[ytt-text] .ytNotificationMultiActionRendererButton button {
+  flex: none !important;
+  width: auto !important;
+  height: 36px !important;
+  line-height: 36px !important;
+}
 `);
 
 // ---------- Page fixes ----------
@@ -578,6 +665,141 @@ GM_addValueChangeListener('settings', (name, old, value, remote) => {
   settings = { ...DEFAULTS, ...value };
   apply();
 });
+
+// ---------- Not interested ----------
+// A button beside each video's ⋮ menu that does what the menu's "Not
+// interested" entry does, in one click. It works the real menu out of sight,
+// so YouTube records it the usual way and puts up its own Undo.
+//
+// The entry is found in YouTube's data for the video rather than by its text,
+// so it works in any language: it's the menu item with the HIDE icon that
+// sends feedback. Reading that data takes Firefox, where a userscript can
+// reach the page's objects through wrappedJSObject. Elsewhere no button
+// appears.
+
+const MENU_SLOT = '.ytLockupMetadataViewModelMenuButton, [class*="lockup-metadata-view-model__menu-button"]';
+
+// YouTube's data for a sheet or a video row (yt-lockup-view-model), or null.
+function viewData(el) {
+  try {
+    return el.wrappedJSObject.componentProps.data() ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// The feedback token that ties a menu entry to one video, or ''.
+function tokenOf(item) {
+  return item?.listItemViewModel?.rendererContext?.commandContext?.onTap?.innertubeCommand?.feedbackEndpoint?.feedbackToken || '';
+}
+
+// A video row's "Not interested" entry: its label, in YouTube's language,
+// and its token.
+function entryOf(data) {
+  const items = data?.metadata?.lockupMetadataViewModel?.menuButton?.buttonViewModel?.onTap
+    ?.innertubeCommand?.showSheetCommand?.panelLoadingStrategy?.inlineContent
+    ?.sheetViewModel?.content?.listViewModel?.listItems;
+  for (const item of items || []) {
+    const m = item?.listItemViewModel;
+    const token = tokenOf(item);
+    if (token && m.leadingImage?.sources?.[0]?.clientResource?.imageName === 'HIDE') {
+      return { label: m.title?.content || 'Not interested', token };
+    }
+  }
+  return null;
+}
+
+// The open menu's entry for this video. The menu is one popup that YouTube
+// refills for each video, so its data has to carry this video's token
+// before any of it counts.
+function popupItem(entry) {
+  const sheet = document.querySelector('ytd-popup-container yt-sheet-view-model');
+  if (!sheet?.closest('tp-yt-iron-dropdown')?.wrappedJSObject.opened) return null;
+  const items = viewData(sheet)?.content?.listViewModel?.listItems;
+  if (!items || ![...items].some(item => tokenOf(item) === entry.token)) return null;
+  return [...sheet.querySelectorAll('yt-list-item-view-model')]
+    .find(el => el.textContent.trim() === entry.label) || null;
+}
+
+const nextFrame = () => new Promise(r => requestAnimationFrame(r));
+
+// Checks `find` every frame until it returns something or `ms` runs out.
+async function waitFor(find, ms) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    const hit = find();
+    if (hit) return hit;
+    await nextFrame();
+  }
+  return null;
+}
+
+let dismissing = false;
+
+async function dismiss(lockup, btn) {
+  const entry = entryOf(viewData(lockup));
+  const menuButton = lockup.querySelector(MENU_SLOT)?.querySelector('button');
+  if (dismissing || !entry || !menuButton) return;
+  dismissing = true;
+  btn.toggleAttribute('busy', true);
+  root.toggleAttribute('ytt-quiet-menu', true);
+  try {
+    menuButton.click();
+    // One more frame after the data matches, so the drawn menu has caught up.
+    let item = await waitFor(() => popupItem(entry), 3000);
+    if (item) await nextFrame();
+    item = item && popupItem(entry);
+    if (!item) return; // the menu shows as usual, to finish by hand
+    item.firstElementChild?.click();
+    const dropdown = document.querySelector('ytd-popup-container tp-yt-iron-dropdown');
+    await waitFor(() => !dropdown?.wrappedJSObject.opened, 1000);
+  } finally {
+    root.removeAttribute('ytt-quiet-menu');
+    btn.removeAttribute('busy');
+    dismissing = false;
+  }
+}
+
+// Gives each video row that has a "Not interested" entry the button, just
+// left of its ⋮ menu.
+function placeDismiss() {
+  for (const lockup of document.querySelectorAll('yt-lockup-view-model')) {
+    const slot = lockup.querySelector(MENU_SLOT);
+    if (!slot) continue;
+    const entry = entryOf(viewData(lockup));
+    let btn = slot.previousElementSibling?.matches('.ytt-dismiss') ? slot.previousElementSibling : null;
+    if (!entry) {
+      btn?.remove();
+      continue;
+    }
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.className = 'ytt-dismiss';
+      btn.append(icon('Ban'));
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        dismiss(lockup, btn);
+      });
+      slot.before(btn);
+    }
+    if (btn.title !== entry.label) {
+      btn.title = entry.label;
+      btn.setAttribute('aria-label', entry.label);
+    }
+  }
+}
+
+// At most one pass every 400ms, however busy the page is.
+let dismissQueued = false;
+new MutationObserver(() => {
+  if (dismissQueued) return;
+  dismissQueued = true;
+  setTimeout(() => {
+    dismissQueued = false;
+    placeDismiss();
+  }, 400);
+}).observe(root, { childList: true, subtree: true });
 
 // ---------- Genre sorting ----------
 // An icon button on feed pages that asks JEV which genre each video belongs

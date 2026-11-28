@@ -38,6 +38,15 @@ anywhere else or press Escape to close it.
 | No suggestions | off | Suggested videos beside and under the player |
 | No comments | off | The comments section |
 
+## Not interested
+
+Every video that has **Not interested** in its ⋮ menu gets a ⊘ button right
+next to that menu. One click does the same thing as the menu entry, and
+YouTube still shows its Undo.
+
+This only works in Firefox. The button finds the menu entry by reading
+YouTube's page data, which Chrome doesn't let userscripts see.
+
 ## Genres
 
 On home, subscriptions and channel video pages, a round tags button in the
