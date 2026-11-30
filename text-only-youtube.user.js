@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Text-Only YouTube
 // @namespace    youtube-text-only
-// @version      0.7.3
+// @version      0.7.4
 // @description  YouTube as a plain text list: no thumbnails, no profile pictures, no Shorts.
 // @downloadURL  https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
 // @updateURL    https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
@@ -49,9 +49,18 @@ const DEFAULTS = Object.fromEntries(SETTINGS.map(s => [s.key, s.on]));
 // m.youtube.com, YouTube's phone site, is built from different parts.
 const MOBILE = location.hostname === 'm.youtube.com';
 
-// A video on the home feed, on either site. ytt-on-home marks the phone
-// site's home page (see markHome()).
-const HOME_ITEM = ':is(ytd-browse[page-subtype="home"] ytd-rich-item-renderer, [ytt-on-home] ytm-rich-item-renderer)';
+// The videos Blurred thumbnails applies to: the home feed and channel pages,
+// on either site. ytt-on-home and ytt-on-channel mark those pages on the
+// phone site (see markPage()).
+const BLUR_PAGE = 'ytd-browse:is([page-subtype="home"], [page-subtype="channels"])';
+// A video in a feed, which One per row turns into a row.
+const BLUR_ROW = `:is(${BLUR_PAGE} ytd-rich-item-renderer, [ytt-on-home] ytm-rich-item-renderer)`;
+// A video drawn as a card with its picture on top, as in feeds and shelves.
+const BLUR_LOCKUP = `:is(${BLUR_PAGE}, [ytt-on-home] ytm-rich-item-renderer, [ytt-on-channel] ytm-browse) yt-lockup-view-model`;
+// The phone site draws channel videos as rows with the picture on the left,
+// and some shelves as wide cards.
+const BLUR_COMPACT = ':is([ytt-on-channel] ytm-compact-video-renderer)';
+const BLUR_CARD = ':is([ytt-on-channel] ytm-video-card-renderer)';
 
 // ---------- Genres ----------
 // The genres JEV picks from, one per video, with the Lucide icon shown for
@@ -185,48 +194,62 @@ html[ytt-text] ytd-guide-entry-renderer yt-img-shadow {
 }
 
 /* ---------- Blurred thumbnails ---------- */
-/* Home feed thumbnails come back blurred, and the one under the pointer comes
-   into focus. On a touchscreen the first tap does that instead. The blur is
-   on the picture alone, so the duration badge stays sharp, and the slight
-   zoom keeps the blur's faded edge out of sight. */
+/* Thumbnails on the home feed and channel pages come back blurred, and the
+   one under the pointer comes into focus. On a touchscreen the first tap
+   does that instead. The blur is on the picture alone, so the duration badge
+   stays sharp, and the slight zoom keeps the blur's faded edge out of
+   sight. */
 
-html[ytt-blur] ${HOME_ITEM} .ytLockupViewModelContentImage {
+html[ytt-blur] :is(${BLUR_LOCKUP} .ytLockupViewModelContentImage, ${BLUR_CARD} ytm-thumbnail-cover) {
   display: flex !important;
 }
-html[ytt-blur] ${HOME_ITEM} yt-thumbnail-view-model {
+html[ytt-blur] :is(${BLUR_LOCKUP} yt-thumbnail-view-model, ${BLUR_COMPACT} .YtmCompactMediaItemImage) {
   display: block !important;
 }
-html[ytt-blur] ${HOME_ITEM} .ytThumbnailViewModelImage img {
+html[ytt-blur] :is(${BLUR_LOCKUP} .ytThumbnailViewModelImage, ${BLUR_COMPACT} ytm-compact-thumbnail, ${BLUR_CARD} ytm-thumbnail-cover) img {
   filter: blur(var(--ytt-blur, 16px)) !important;
   transform: scale(1.2) !important;
   transition: filter 0.2s, transform 0.2s !important;
 }
-html[ytt-blur] ${HOME_ITEM} .ytLockupViewModelContentImage:is(:hover, [ytt-revealed]) img {
+html[ytt-blur] :is(${BLUR_LOCKUP} .ytLockupViewModelContentImage, ${BLUR_COMPACT} .YtmCompactMediaItemImage, ${BLUR_CARD} .video-card-image):is(:hover, [ytt-revealed]) img {
   filter: none !important;
   transform: none !important;
 }
 
 /* With one video per row, each thumbnail sits to the left of its title,
    small enough that a row is about as tall as a text-only row with a
-   two-line title. A smaller picture needs less blur to hide it. */
-html[ytt-blur][ytt-list] ${HOME_ITEM} .ytLockupViewModelHost {
+   two-line title. A smaller picture needs less blur to hide it. The phone
+   site's channel rows already look like this, at a larger size. */
+html[ytt-blur][ytt-list] ${BLUR_ROW} .ytLockupViewModelHost {
   flex-direction: row !important;
   align-items: center !important;
   gap: 16px;
 }
-html[ytt-blur][ytt-list] ${HOME_ITEM} .ytLockupViewModelContentImage {
+html[ytt-blur][ytt-list] ${BLUR_ROW} .ytLockupViewModelContentImage {
   --ytt-blur: 8px;
   flex: none !important;
   width: 112px !important;
   margin: 0 !important;
   padding: 0 !important;
 }
-html[ytt-blur][ytt-list] ${HOME_ITEM} yt-thumbnail-view-model {
+html[ytt-blur][ytt-list] ${BLUR_ROW} yt-thumbnail-view-model {
   border-radius: 8px !important;
 }
-html[ytt-blur][ytt-list] ${HOME_ITEM} .ytLockupViewModelMetadata {
+html[ytt-blur][ytt-list] ${BLUR_ROW} .ytLockupViewModelMetadata {
   flex: 1 !important;
   min-width: 0 !important;
+}
+html[ytt-blur][ytt-list] ${BLUR_COMPACT} .YtmCompactMediaItemImage {
+  --ytt-blur: 8px;
+  width: 112px !important;
+}
+html[ytt-blur][ytt-list] ${BLUR_COMPACT} ytm-compact-thumbnail {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+}
+html[ytt-blur][ytt-list] ${BLUR_COMPACT} .YtmCompactMediaItemHost {
+  align-items: center !important;
 }
 
 /* ---------- One video per row ---------- */
@@ -443,7 +466,7 @@ html[ytt-polls] :is(ytm-backstage-post-thread-renderer, ytm-rich-section-rendere
 
 /* ---------- Optional ---------- */
 
-/* On m.youtube.com, ytt-on-home marks the home page (see markHome()) and
+/* On m.youtube.com, ytt-on-home marks the home page (see markPage()) and
    the comments are a card under the video that opens them. */
 html[ytt-home] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
 html[ytt-home][ytt-on-home] ytm-rich-grid-renderer {
@@ -700,17 +723,20 @@ let settings = { ...DEFAULTS, ...GM_getValue('settings', {}) };
 // A few rules and the sort button need to know which site they're on.
 root.toggleAttribute('ytt-mobile', MOBILE);
 
-// The phone site's home page has no attribute to tell it apart, so it's
-// marked here for the No home feed rule.
-function markHome() {
+// The phone site's pages have no attribute to tell them apart, so the home
+// page and channel pages are marked here.
+const CHANNEL_PATH = /^\/(@|channel\/|c\/|user\/)/;
+
+function markPage() {
   root.toggleAttribute('ytt-on-home', location.pathname === '/');
+  root.toggleAttribute('ytt-on-channel', CHANNEL_PATH.test(location.pathname));
 }
 
 function apply() {
   for (const s of SETTINGS) root.toggleAttribute(s.attr, !!settings[s.key]);
   redirectShorts();
   fillThumbs();
-  markHome();
+  markPage();
   // The player only re-measures itself on resize, so tell it the small-player
   // rule may have changed its box.
   window.dispatchEvent(new Event('resize'));
@@ -775,7 +801,7 @@ function redirectShorts() {
 // YouTube only loads a thumbnail once it has been on screen, so the ones
 // that were hidden when Blurred thumbnails came on stay empty. Those get
 // YouTube's standard 320px picture for the video instead.
-const BLUR_THUMB = `${HOME_ITEM} a.ytLockupViewModelContentImage`;
+const BLUR_THUMB = `:is(${BLUR_LOCKUP} a.ytLockupViewModelContentImage, ${BLUR_COMPACT} a.YtmCompactMediaItemImage, ${BLUR_CARD} a.video-card-image)`;
 
 function fillThumbs() {
   if (!settings.blur) return;
@@ -844,7 +870,7 @@ new MutationObserver(() => {
     queued = false;
     tagShortsByText();
     fillThumbs();
-    markHome();
+    markPage();
   });
 }).observe(root, { childList: true, subtree: true });
 
@@ -861,7 +887,7 @@ document.addEventListener('yt-navigate-finish', () => {
 // The phone site's version of yt-navigate-finish.
 window.addEventListener('state-navigateend', () => {
   redirectShorts();
-  markHome();
+  markPage();
 });
 
 apply();
