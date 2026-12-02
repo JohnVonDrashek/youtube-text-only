@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Text-Only YouTube
 // @namespace    youtube-text-only
-// @version      0.7.4
+// @version      0.8.0
 // @description  YouTube as a plain text list: no thumbnails, no profile pictures, no Shorts.
 // @downloadURL  https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
 // @updateURL    https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
@@ -49,18 +49,35 @@ const DEFAULTS = Object.fromEntries(SETTINGS.map(s => [s.key, s.on]));
 // m.youtube.com, YouTube's phone site, is built from different parts.
 const MOBILE = location.hostname === 'm.youtube.com';
 
-// The videos Blurred thumbnails applies to: the home feed and channel pages,
-// on either site. ytt-on-home and ytt-on-channel mark those pages on the
-// phone site (see markPage()).
-const BLUR_PAGE = 'ytd-browse:is([page-subtype="home"], [page-subtype="channels"])';
-// A video in a feed, which One per row turns into a row.
-const BLUR_ROW = `:is(${BLUR_PAGE} ytd-rich-item-renderer, [ytt-on-home] ytm-rich-item-renderer)`;
-// A video drawn as a card with its picture on top, as in feeds and shelves.
-const BLUR_LOCKUP = `:is(${BLUR_PAGE}, [ytt-on-home] ytm-rich-item-renderer, [ytt-on-channel] ytm-browse) yt-lockup-view-model`;
-// The phone site draws channel videos as rows with the picture on the left,
-// and some shelves as wide cards.
-const BLUR_COMPACT = ':is([ytt-on-channel] ytm-compact-video-renderer)';
-const BLUR_CARD = ':is([ytt-on-channel] ytm-video-card-renderer)';
+// The picture link in the phone site's compact rows. Channel rows use the
+// same link for the channel's picture, so only links to a video or playlist
+// count.
+const COMPACT_VIDEO = '.YtmCompactMediaItemImage:is([href*="/watch"], [href*="list="])';
+
+// Every kind of video and playlist picture, on either site. Text only hides
+// them and Blurred thumbnails brings them back blurred, wherever they are.
+// Some sit inside others, like the picture inside a card's picture link.
+const VIDEO_PICTURES = ':is(' + [
+  'ytd-thumbnail',
+  'ytd-playlist-thumbnail',
+  'ytd-playlist-video-thumbnail-renderer',
+  'ytd-playlist-panel-video-renderer #thumbnail-container',
+  'yt-thumbnail-view-model',
+  'yt-collection-thumbnail-view-model',
+  '.ytLockupViewModelContentImage',
+  '[class*="lockup-view-model__content-image"]',
+  // The cover at the top of a playlist page.
+  'yt-content-preview-image-view-model',
+  // m.youtube.com
+  'ytm-media-item .media-item-thumbnail-container',
+  'ytm-thumbnail-cover',
+  COMPACT_VIDEO,
+].join(', ') + ')';
+
+// Video cards that sit as rows with the picture on the left: feed items once
+// One per row is on, and the cards in search, history, playlists and beside
+// a video, which are rows already.
+const ROW_CARD = ':is(:is(ytd-rich-item-renderer, ytm-rich-item-renderer) .ytLockupViewModelHost, .ytLockupViewModelHorizontal)';
 
 // ---------- Genres ----------
 // The genres JEV picks from, one per video, with the Lucide icon shown for
@@ -107,19 +124,20 @@ GM_addStyle(`
 
 /* ---------- Text only: thumbnails ---------- */
 
-html[ytt-text] ytd-thumbnail,
-html[ytt-text] ytd-playlist-thumbnail,
-html[ytt-text] ytd-playlist-video-thumbnail-renderer,
-html[ytt-text] ytd-playlist-panel-video-renderer #thumbnail-container,
-html[ytt-text] yt-thumbnail-view-model,
-html[ytt-text] yt-collection-thumbnail-view-model,
-html[ytt-text] .ytLockupViewModelContentImage,
-html[ytt-text] [class*="lockup-view-model__content-image"],
+/* Blurred thumbnails brings these back. */
+html[ytt-text]:not([ytt-blur]) ${VIDEO_PICTURES} {
+  display: none !important;
+}
+
 html[ytt-text] ytd-video-preview,
 html[ytt-text] #video-preview,
 html[ytt-text] ytd-backstage-image-renderer,
 html[ytt-text] ytd-post-multi-image-renderer,
 html[ytt-text] ytd-hero-playlist-thumbnail-renderer,
+/* The glow behind a playlist page's header, and the small frames beside
+   "key moments" in search results. */
+html[ytt-text] cinematic-container-view-model,
+html[ytt-text] .ytExpandableMetadataHeaderViewModelCollapsedImage,
 /* Inside the player: the wall of videos at the end, the creator's end cards,
    the fullscreen "more videos" grid, the up-next picture, the channel
    watermark and product photos. */
@@ -132,10 +150,7 @@ html[ytt-text] .ytp-autonav-endscreen-upnext-thumbnail,
 html[ytt-text] .branding-img-container,
 html[ytt-text] .iv-branding,
 html[ytt-text] .ytp-suggested-action-product-thumbnail,
-/* m.youtube.com: thumbnails in search results and under the player, and
-   pictures in posts and poll choices. Home and channel pages use the same parts as above. */
-html[ytt-text] ytm-media-item .media-item-thumbnail-container,
-html[ytt-text] ytm-thumbnail-cover,
+/* m.youtube.com: pictures in posts and poll choices. */
 html[ytt-text] ytm-backstage-image-renderer,
 html[ytt-text] ytm-post-multi-image-renderer,
 html[ytt-text] .ytPollRendererHostChoiceImage {
@@ -160,7 +175,7 @@ html[ytt-text] ytd-c4-tabbed-header-renderer #banner,
 html[ytt-text] .ytPageHeaderViewModelBannerContainer,
 html[ytt-text] ytm-profile-icon,
 html[ytt-text] ytw-channel-thumbnail-with-link-renderer,
-html[ytt-text] .YtmCompactMediaItemImage {
+html[ytt-text] .YtmCompactMediaItemImage:not([href*="/watch"], [href*="list="]) {
   display: none !important;
 }
 
@@ -194,62 +209,79 @@ html[ytt-text] ytd-guide-entry-renderer yt-img-shadow {
 }
 
 /* ---------- Blurred thumbnails ---------- */
-/* Thumbnails on the home feed and channel pages come back blurred, and the
-   one under the pointer comes into focus. On a touchscreen the first tap
-   does that instead. The blur is on the picture alone, so the duration badge
-   stays sharp, and the slight zoom keeps the blur's faded edge out of
-   sight. */
+/* Every video thumbnail comes back blurred, and the one under the pointer
+   comes into focus. On a touchscreen the first tap does that instead. The
+   blur is on the picture alone, so the duration badge stays sharp, and the
+   slight zoom keeps the blur's faded edge out of sight. */
 
-html[ytt-blur] :is(${BLUR_LOCKUP} .ytLockupViewModelContentImage, ${BLUR_CARD} ytm-thumbnail-cover) {
-  display: flex !important;
-}
-html[ytt-blur] :is(${BLUR_LOCKUP} yt-thumbnail-view-model, ${BLUR_COMPACT} .YtmCompactMediaItemImage) {
-  display: block !important;
-}
-html[ytt-blur] :is(${BLUR_LOCKUP} .ytThumbnailViewModelImage, ${BLUR_COMPACT} ytm-compact-thumbnail, ${BLUR_CARD} ytm-thumbnail-cover) img {
+html[ytt-blur] ${VIDEO_PICTURES} img {
   filter: blur(var(--ytt-blur, 16px)) !important;
   transform: scale(1.2) !important;
   transition: filter 0.2s, transform 0.2s !important;
 }
-html[ytt-blur] :is(${BLUR_LOCKUP} .ytLockupViewModelContentImage, ${BLUR_COMPACT} .YtmCompactMediaItemImage, ${BLUR_CARD} .video-card-image):is(:hover, [ytt-revealed]) img {
+html[ytt-blur] ${VIDEO_PICTURES}:is(:hover, [ytt-revealed]) img {
   filter: none !important;
   transform: none !important;
 }
 
 /* With one video per row, each thumbnail sits to the left of its title,
    small enough that a row is about as tall as a text-only row with a
-   two-line title. A smaller picture needs less blur to hide it. The phone
-   site's channel rows already look like this, at a larger size. */
-html[ytt-blur][ytt-list] ${BLUR_ROW} .ytLockupViewModelHost {
+   two-line title. A smaller picture needs less blur to hide it. Cards that
+   are rows already keep their own alignment, since search results can run
+   long. */
+html[ytt-blur][ytt-list] :is(ytd-rich-item-renderer, ytm-rich-item-renderer) .ytLockupViewModelHost {
   flex-direction: row !important;
   align-items: center !important;
+}
+html[ytt-blur][ytt-list] ${ROW_CARD} {
   gap: 16px;
 }
-html[ytt-blur][ytt-list] ${BLUR_ROW} .ytLockupViewModelContentImage {
+html[ytt-blur][ytt-list] ${ROW_CARD} > .ytLockupViewModelContentImage {
+  --ytt-blur: 8px;
+  flex: none !important;
+  width: 112px !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[ytt-blur][ytt-list] ${ROW_CARD} > .ytLockupViewModelContentImage yt-thumbnail-view-model {
+  border-radius: 8px !important;
+}
+html[ytt-blur][ytt-list] ${ROW_CARD} .ytLockupViewModelMetadata {
+  flex: 1 !important;
+  min-width: 0 !important;
+}
+
+/* The phone site's other two kinds of row. */
+html[ytt-blur][ytt-list] ytm-media-item {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px;
+}
+html[ytt-blur][ytt-list] :is(ytm-media-item > .media-item-thumbnail-container, ${COMPACT_VIDEO}) {
   --ytt-blur: 8px;
   flex: none !important;
   width: 112px !important;
   margin: 0 !important;
+}
+html[ytt-blur][ytt-list] :is(ytm-media-item ytm-thumbnail-cover, ${COMPACT_VIDEO} ytm-compact-thumbnail) {
+  width: 100% !important;
+  height: auto !important;
   padding: 0 !important;
+  aspect-ratio: 16 / 9;
 }
-html[ytt-blur][ytt-list] ${BLUR_ROW} yt-thumbnail-view-model {
-  border-radius: 8px !important;
-}
-html[ytt-blur][ytt-list] ${BLUR_ROW} .ytLockupViewModelMetadata {
+html[ytt-blur][ytt-list] ytm-media-item > .media-item-details {
   flex: 1 !important;
   min-width: 0 !important;
 }
-html[ytt-blur][ytt-list] ${BLUR_COMPACT} .YtmCompactMediaItemImage {
-  --ytt-blur: 8px;
-  width: 112px !important;
-}
-html[ytt-blur][ytt-list] ${BLUR_COMPACT} ytm-compact-thumbnail {
-  width: 100% !important;
-  height: auto !important;
-  aspect-ratio: 16 / 9;
-}
-html[ytt-blur][ytt-list] ${BLUR_COMPACT} .YtmCompactMediaItemHost {
+html[ytt-blur][ytt-list] .YtmCompactMediaItemHost:has(> ${COMPACT_VIDEO}) {
   align-items: center !important;
+}
+
+/* The playlist beside a video already has small pictures. */
+ytd-playlist-panel-video-renderer {
+  --ytt-blur: 8px;
 }
 
 /* ---------- One video per row ---------- */
@@ -440,6 +472,8 @@ html[ytt-shorts] ytm-rich-section-renderer:has(ytm-shorts-lockup-view-model),
 html[ytt-shorts] ytm-rich-item-renderer:has(a[href^="/shorts/"]),
 html[ytt-shorts] ytm-video-with-context-renderer:has(a[href^="/shorts/"]),
 html[ytt-shorts] ytm-compact-video-renderer:has(a[href^="/shorts/"]),
+/* Shorts mixed into a shelf of videos, as on a channel's home tab. */
+html[ytt-shorts] :is(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2),
 html[ytt-shorts] [ytt-shorts-entry] {
   display: none !important;
 }
@@ -466,7 +500,7 @@ html[ytt-polls] :is(ytm-backstage-post-thread-renderer, ytm-rich-section-rendere
 
 /* ---------- Optional ---------- */
 
-/* On m.youtube.com, ytt-on-home marks the home page (see markPage()) and
+/* On m.youtube.com, ytt-on-home marks the home page (see markHome()) and
    the comments are a card under the video that opens them. */
 html[ytt-home] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
 html[ytt-home][ytt-on-home] ytm-rich-grid-renderer {
@@ -723,20 +757,17 @@ let settings = { ...DEFAULTS, ...GM_getValue('settings', {}) };
 // A few rules and the sort button need to know which site they're on.
 root.toggleAttribute('ytt-mobile', MOBILE);
 
-// The phone site's pages have no attribute to tell them apart, so the home
-// page and channel pages are marked here.
-const CHANNEL_PATH = /^\/(@|channel\/|c\/|user\/)/;
-
-function markPage() {
+// The phone site's home page has no attribute to tell it apart, so it's
+// marked here for the No home feed rule.
+function markHome() {
   root.toggleAttribute('ytt-on-home', location.pathname === '/');
-  root.toggleAttribute('ytt-on-channel', CHANNEL_PATH.test(location.pathname));
 }
 
 function apply() {
   for (const s of SETTINGS) root.toggleAttribute(s.attr, !!settings[s.key]);
   redirectShorts();
   fillThumbs();
-  markPage();
+  markHome();
   // The player only re-measures itself on resize, so tell it the small-player
   // rule may have changed its box.
   window.dispatchEvent(new Event('resize'));
@@ -801,14 +832,22 @@ function redirectShorts() {
 // YouTube only loads a thumbnail once it has been on screen, so the ones
 // that were hidden when Blurred thumbnails came on stay empty. Those get
 // YouTube's standard 320px picture for the video instead.
-const BLUR_THUMB = `:is(${BLUR_LOCKUP} a.ytLockupViewModelContentImage, ${BLUR_COMPACT} a.YtmCompactMediaItemImage, ${BLUR_CARD} a.video-card-image)`;
+const VIDEO_ID = /[?&]v=([\w-]{11})|\/shorts\/([\w-]{11})/;
 
 function fillThumbs() {
   if (!settings.blur) return;
-  for (const img of document.querySelectorAll(`${BLUR_THUMB} img:is(:not([src]), [src=""])`)) {
-    const id = new URL(img.closest('a').href).searchParams.get('v');
-    if (id) img.src = `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+  for (const img of document.querySelectorAll(`${VIDEO_PICTURES} img:is(:not([src]), [src=""])`)) {
+    const m = img.closest('a')?.getAttribute('href')?.match(VIDEO_ID);
+    if (m) img.src = `https://i.ytimg.com/vi/${m[1] || m[2]}/mqdefault.jpg`;
   }
+}
+
+// The whole picture around el, since one kind of picture can sit inside
+// another.
+function pictureOf(el) {
+  let pic = el.closest?.(VIDEO_PICTURES);
+  for (let up = pic?.parentElement?.closest(VIDEO_PICTURES); up; up = up.parentElement?.closest(VIDEO_PICTURES)) pic = up;
+  return pic;
 }
 
 // Hovering a thumbnail also starts YouTube's hover preview. Text only hides
@@ -817,7 +856,7 @@ function fillThumbs() {
 // the pointer, and that's what takes the blur off.
 for (const type of ['mouseover', 'mouseenter', 'mousemove', 'pointerover', 'pointerenter', 'pointermove']) {
   window.addEventListener(type, e => {
-    if (settings.blur && settings.text && e.target.closest?.(BLUR_THUMB)) e.stopImmediatePropagation();
+    if (settings.blur && settings.text && e.target.closest?.(VIDEO_PICTURES)) e.stopImmediatePropagation();
   }, true);
 }
 
@@ -828,7 +867,7 @@ const TOUCH = MOBILE || matchMedia('(hover: none)').matches;
 
 window.addEventListener('click', e => {
   if (!settings.blur || !TOUCH) return;
-  const thumb = e.target.closest?.(BLUR_THUMB);
+  const thumb = pictureOf(e.target);
   if (!thumb || thumb.hasAttribute('ytt-revealed')) return;
   e.preventDefault();
   e.stopImmediatePropagation();
@@ -870,7 +909,7 @@ new MutationObserver(() => {
     queued = false;
     tagShortsByText();
     fillThumbs();
-    markPage();
+    markHome();
   });
 }).observe(root, { childList: true, subtree: true });
 
@@ -887,7 +926,7 @@ document.addEventListener('yt-navigate-finish', () => {
 // The phone site's version of yt-navigate-finish.
 window.addEventListener('state-navigateend', () => {
   redirectShorts();
-  markPage();
+  markHome();
 });
 
 apply();

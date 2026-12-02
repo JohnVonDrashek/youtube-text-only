@@ -40,7 +40,7 @@ close it.
 | Switch | Default | What it hides |
 | --- | --- | --- |
 | Text only | on | Thumbnails, profile pictures, channel banners, hover previews, end-of-video walls and cards, the channel watermark |
-| Blurred thumbnails | off | Thumbnails on the home feed and channel pages until you hover one, or on a phone, tap it (tap again to open the video). They come back blurred, and with One per row on they sit small beside each title, so rows stay about as tall as text-only ones |
+| Blurred thumbnails | off | Every video thumbnail until you hover one, or on a phone, tap it (tap again to open the video). They come back blurred, and with One per row on they sit small beside each title, so rows stay about as tall as text-only ones |
 | One per row | on | The multi-column grid on home, subscriptions and channel pages |
 | Small player | on | The full-size video on desktop: it starts 360px wide, and theater mode (the button behind ‹ on the small player, or the T key) shows it big. Every video opens out of theater mode |
 | No Shorts | on | Shorts shelves, the sidebar entry, search filter and channel tab, and the Shorts tab in the phone site's bottom bar; Shorts links open in the normal player |
@@ -111,7 +111,7 @@ The script's sections, in order:
   phone site sit in the same groups, since it's built from `ytm-` elements
   where desktop uses `ytd-`.
 - **Page fixes** turns the switches into attributes on `<html>`, marks the
-  phone site and its home and channel pages, redirects `/shorts/` links,
+  phone site and its home page, redirects `/shorts/` links,
   keeps theater mode from being the default, loads blurred thumbnails
   YouTube skipped, keeps hover previews from starting behind them and tags
   Shorts entries that only text can identify.
