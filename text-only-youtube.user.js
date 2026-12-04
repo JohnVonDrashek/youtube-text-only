@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Text-Only YouTube
 // @namespace    youtube-text-only
-// @version      0.8.0
+// @version      0.8.1
 // @description  YouTube as a plain text list: no thumbnails, no profile pictures, no Shorts.
 // @downloadURL  https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
 // @updateURL    https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
@@ -74,10 +74,14 @@ const VIDEO_PICTURES = ':is(' + [
   COMPACT_VIDEO,
 ].join(', ') + ')';
 
-// Video cards that sit as rows with the picture on the left: feed items once
+// Feed cards that YouTube draws as tiles, picture on top: the feed's own
+// items and the videos in the "most popular this week" shelf.
+const FEED_CARD = ':is(ytd-rich-item-renderer, ytm-rich-item-renderer, ytd-brand-video-shelf-renderer) .ytLockupViewModelHost';
+
+// Video cards that sit as rows with the picture on the left: feed cards once
 // One per row is on, and the cards in search, history, playlists and beside
 // a video, which are rows already.
-const ROW_CARD = ':is(:is(ytd-rich-item-renderer, ytm-rich-item-renderer) .ytLockupViewModelHost, .ytLockupViewModelHorizontal)';
+const ROW_CARD = `:is(${FEED_CARD}, .ytLockupViewModelHorizontal)`;
 
 // ---------- Genres ----------
 // The genres JEV picks from, one per video, with the Lucide icon shown for
@@ -150,6 +154,10 @@ html[ytt-text] .ytp-autonav-endscreen-upnext-thumbnail,
 html[ytt-text] .branding-img-container,
 html[ytt-text] .iv-branding,
 html[ytt-text] .ytp-suggested-action-product-thumbnail,
+/* The animated picture in YouTube's own promos in the feed, like the
+   Premium family plan. The promo's text stays: hiding the whole thing is
+   what the old No ads switch did, and that set off the adblock warning. */
+html[ytt-text] ytd-statement-banner-renderer :is(#background-content, .showcase-image),
 /* m.youtube.com: pictures in posts and poll choices. */
 html[ytt-text] ytm-backstage-image-renderer,
 html[ytt-text] ytm-post-multi-image-renderer,
@@ -229,7 +237,7 @@ html[ytt-blur] ${VIDEO_PICTURES}:is(:hover, [ytt-revealed]) img {
    two-line title. A smaller picture needs less blur to hide it. Cards that
    are rows already keep their own alignment, since search results can run
    long. */
-html[ytt-blur][ytt-list] :is(ytd-rich-item-renderer, ytm-rich-item-renderer) .ytLockupViewModelHost {
+html[ytt-blur][ytt-list] ${FEED_CARD} {
   flex-direction: row !important;
   align-items: center !important;
 }
@@ -331,9 +339,35 @@ html[ytt-list] ytd-rich-shelf-renderer #contents-container > #contents > ytd-ric
   margin: 0 !important;
 }
 
+/* The "most popular this week" shelf (ytd-brand-video-shelf-renderer) shows
+   three tiles of different widths side by side, then more in a grid once
+   it's expanded. Its videos stack like the rest of the feed. The second
+   group only shows when the shelf is expanded, as YouTube has it. */
+html[ytt-list] ytd-brand-video-shelf-renderer #dismissible {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[ytt-list] ytd-brand-video-shelf-renderer #shelf-header-container {
+  margin-left: 0 !important;
+}
+html[ytt-list] ytd-brand-video-shelf-renderer #visible-video-container,
+html[ytt-list] ytd-brand-video-shelf-renderer[is-expanded] #hidden-video-container {
+  display: block !important;
+}
+html[ytt-list] ytd-brand-video-shelf-renderer[is-expanded] #visible-content-wrapper {
+  margin-bottom: 0 !important;
+}
+html[ytt-list] ytd-brand-video-shelf-renderer :is(#visible-video-container, #hidden-video-container) > *,
+html[ytt-list] ytd-brand-video-shelf-renderer .ytLockupViewModelHost {
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
 /* Tighter rows with a divider once the pictures are gone. */
 html[ytt-list][ytt-text] ytd-rich-grid-renderer > #contents > ytd-rich-item-renderer,
-html[ytt-list][ytt-text] ytd-rich-shelf-renderer #contents-container > #contents > ytd-rich-item-renderer {
+html[ytt-list][ytt-text] ytd-rich-shelf-renderer #contents-container > #contents > ytd-rich-item-renderer,
+html[ytt-list][ytt-text] ytd-brand-video-shelf-renderer :is(#visible-video-container, #hidden-video-container) > * {
   margin-top: 0 !important;
   margin-bottom: 0 !important;
   padding: 12px 0;

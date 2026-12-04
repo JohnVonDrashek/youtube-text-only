@@ -39,7 +39,7 @@ close it.
 
 | Switch | Default | What it hides |
 | --- | --- | --- |
-| Text only | on | Thumbnails, profile pictures, channel banners, hover previews, end-of-video walls and cards, the channel watermark |
+| Text only | on | Thumbnails, profile pictures, channel banners, hover previews, end-of-video walls and cards, the channel watermark, the picture in YouTube's Premium promos |
 | Blurred thumbnails | off | Every video thumbnail until you hover one, or on a phone, tap it (tap again to open the video). They come back blurred, and with One per row on they sit small beside each title, so rows stay about as tall as text-only ones |
 | One per row | on | The multi-column grid on home, subscriptions and channel pages |
 | Small player | on | The full-size video on desktop: it starts 360px wide, and theater mode (the button behind ‹ on the small player, or the T key) shows it big. Every video opens out of theater mode |
