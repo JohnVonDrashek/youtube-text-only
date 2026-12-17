@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Text-Only YouTube
 // @namespace    youtube-text-only
-// @version      0.8.1
+// @version      0.9.0
 // @description  YouTube as a plain text list: no thumbnails, no profile pictures, no Shorts.
 // @downloadURL  https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
 // @updateURL    https://raw.githubusercontent.com/JohnVonDrashek/youtube-text-only/main/text-only-youtube.user.js
@@ -37,6 +37,7 @@ const SETTINGS = [
   { key: 'list', attr: 'ytt-list', on: true, label: 'One per row' },
   { key: 'player', attr: 'ytt-small-player', on: true, label: 'Small player' },
   { key: 'shorts', attr: 'ytt-shorts', on: true, label: 'No Shorts' },
+  { key: 'games', attr: 'ytt-games', on: true, label: 'No games' },
   { key: 'posts', attr: 'ytt-posts', on: true, label: 'No posts' },
   { key: 'polls', attr: 'ytt-polls', on: true, label: 'No polls' },
   { key: 'home', attr: 'ytt-home', on: false, label: 'No home feed' },
@@ -509,6 +510,20 @@ html[ytt-shorts] ytm-compact-video-renderer:has(a[href^="/shorts/"]),
 /* Shorts mixed into a shelf of videos, as on a channel's home tab. */
 html[ytt-shorts] :is(ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2),
 html[ytt-shorts] [ytt-shorts-entry] {
+  display: none !important;
+}
+
+/* ---------- No games ---------- */
+/* YouTube Playables. Both sites draw a game as mini-game-card-view-model
+   (desktop wraps it in ytd-mini-game-card-view-model), whether it sits in
+   a feed grid, a home feed shelf or a horizontal shelf, so the rules key on
+   that tag or on a link to a game rather than on the shelf around it.
+   Hiding the whole section takes the shelf's title with it. */
+
+html[ytt-games] :is(ytd-rich-section-renderer, ytd-rich-item-renderer, ytd-horizontal-card-list-renderer):has(mini-game-card-view-model, a[href^="/playables/"]),
+html[ytt-games] :is(ytm-rich-section-renderer, ytm-rich-item-renderer, ytm-horizontal-card-list-renderer):has(mini-game-card-view-model, a[href^="/playables/"]),
+html[ytt-games] :is(ytd-mini-game-card-view-model, mini-game-card-view-model),
+html[ytt-games] :is(ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer):has(a[href="/playables"]) {
   display: none !important;
 }
 
@@ -1458,6 +1473,7 @@ const SWITCH_ICONS = {
   list: 'Rows3',
   player: 'PictureInPicture2',
   shorts: 'Smartphone',
+  games: 'Joystick',
   home: 'House',
   related: 'PanelRight',
   comments: 'MessageSquare',

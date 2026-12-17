@@ -44,6 +44,7 @@ close it.
 | One per row | on | The multi-column grid on home, subscriptions and channel pages |
 | Small player | on | The full-size video on desktop: it starts 360px wide, and theater mode (the button behind ‹ on the small player, or the T key) shows it big. Every video opens out of theater mode |
 | No Shorts | on | Shorts shelves, the sidebar entry, search filter and channel tab, and the Shorts tab in the phone site's bottom bar; Shorts links open in the normal player |
+| No games | on | YouTube Playables: the games shelf in the home feed, game cards in any feed or shelf, and the Playables entry in the sidebar |
 | No posts | on | Text, picture and poll updates from channels in the home and subscription feeds. A channel's own Posts tab still shows them |
 | No polls | on | Poll and quiz posts, for when No posts is off |
 | No home feed | off | Everything on the home page below the filter chips |
